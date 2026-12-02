@@ -1,0 +1,14 @@
+// Tentativas de login SSH com usuário inexistente
+// Tabela: Syslog (coletada pela DCR com LOG_AUTH / LOG_AUTHPRIV)
+//
+// Observação: cada tentativa gera duas mensagens no auth.log:
+//   "Invalid user X from IP port N"            -> a que queremos
+//   "Connection reset by invalid user X IP..."  -> formato diferente
+// O operador `has` não diferencia maiúsculas/minúsculas e pegaria as duas,
+// contando cada tentativa em dobro. Por isso usamos `startswith`.
+
+Syslog
+| where SyslogMessage startswith "Invalid user"
+| parse SyslogMessage with "Invalid user " Usuario " from " IP " port " *
+| project TimeGenerated, Computer, Usuario, IP
+| order by TimeGenerated desc

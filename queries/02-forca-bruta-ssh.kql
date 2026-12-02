@@ -1,0 +1,19 @@
+// Regra de detecção: força bruta SSH (MITRE ATT&CK T1110 - Brute Force)
+// Usada como regra de consulta agendada no Microsoft Sentinel.
+//
+// Agendamento:    executa a cada 5 minutos, olhando os últimos 10 minutos
+//                 (a folga compensa o atraso de ingestão dos logs)
+// Limite:         gera alerta quando houver 1 ou mais resultados
+// Entidades:      IP -> Address = IP | Host -> HostName = Computer
+// Agrupamento:    alertas com as mesmas entidades caem no mesmo incidente
+//                 (evita incidentes duplicados pela janela sobreposta)
+
+Syslog
+| where SyslogMessage startswith "Invalid user"
+| parse SyslogMessage with "Invalid user " Usuario " from " IP " port " *
+| summarize Tentativas = count(),
+            Usuarios   = make_set(Usuario),
+            Inicio     = min(TimeGenerated),
+            Fim        = max(TimeGenerated)
+            by IP, Computer
+| where Tentativas >= 3

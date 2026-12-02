@@ -1,0 +1,6 @@
+// Tentativas com usuário inválido ao longo do tempo (gráfico de linha)
+
+Syslog
+| where SyslogMessage startswith "Invalid user"
+| summarize Tentativas = count() by bin(TimeGenerated, 5m)
+| render timechart

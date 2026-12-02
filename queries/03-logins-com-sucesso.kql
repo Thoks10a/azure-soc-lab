@@ -1,0 +1,8 @@
+// Logins SSH bem-sucedidos (autenticação por chave pública)
+// Usada na triagem: depois de uma força bruta, algum login deu certo?
+
+Syslog
+| where SyslogMessage startswith "Accepted publickey"
+| parse SyslogMessage with "Accepted publickey for " Usuario " from " IP " port " *
+| project TimeGenerated, Computer, Usuario, IP
+| order by TimeGenerated desc
